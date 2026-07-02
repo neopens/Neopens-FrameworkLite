@@ -187,8 +187,15 @@ public class DemoService : BusinessService
 
 ```csharp
 // 开启日志（按需开启）
-FrameworkLiteEnvironment.LogEnabled = true;
-FrameworkLiteEnvironment.SaveLogFile = true;
+/*
+<configuration>
+
+	<Log isEnable="true" perFileMaxSize="10485760">
+		<Layout level="*" name=".\Logs\{0:yyyy-MM-dd}\Log_{0:yyyy-MM-dd_HH}.log"/>
+	</Log>
+	
+</configuration>
+*/
 
 // 初始化全局框架
 ServiceManager.Instance.Initialize(null);
