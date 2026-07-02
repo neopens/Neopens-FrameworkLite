@@ -21,7 +21,6 @@ namespace Neopens.FrameworkLite.Logging
 
             engine.AddEnricher(new TypeNameEnricher(string.Empty));
 
-
             return engine;
         }
 

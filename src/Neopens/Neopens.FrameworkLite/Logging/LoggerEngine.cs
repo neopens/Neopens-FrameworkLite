@@ -16,12 +16,19 @@ namespace Neopens.FrameworkLite.Logging
 
         public LoggerEngine(LoggerOptions options)
         {
-            _asyncQueue = new LogAsyncQueue(new List<ILogTarget>()
+            var targets = new List<ILogTarget>();            
+
+            targets.Add(new DebugLogTarget());
+          //  targets.Add(new ConsoleLogTarget());
+            if (options.LogIsEnable) 
             {
-                new ConsoleLogTarget(),
-                new DebugLogTarget(),
-                new TextLogTarget(options),
-            }, options.FlushInterval);
+                targets.Add(new TextLogTarget(options));
+            }
+
+            _asyncQueue = new LogAsyncQueue(targets, options.FlushInterval);
+
+
+
 
             MinLogLevel = LogLevel.DEBUG;
 
