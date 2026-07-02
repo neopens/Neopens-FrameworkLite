@@ -17,21 +17,6 @@ ServiceManager.Instance.Register("Neopens.FrameworkLite.Test.dll", "TestService0
 ServiceManager.Instance.Register("Neopens.FrameworkLite.Test.dll", TestService);
 
 
-var result = ServiceManager.Instance.SendMessage("TestService", "Echo", "Hello World!!!");
-
-Console.WriteLine(result);
-
-var r2 = ServiceManager.Instance.SendMessage("TestService", "Echo01", "Hello World!!!");
-
-Console.WriteLine(r2);
-
-
-LoggerFactory.Default.Debug($"this is Debug");
-LoggerFactory.Default.Info($"this is Info");
-LoggerFactory.Default.Warn($"this is Warn"); 
-
-LoggerFactory.Default.Error($"this is Error");
-
 Console.ReadLine( );
 
 //Console.WriteLine("Hello, World!");

@@ -46,15 +46,15 @@ namespace Neopens.FrameworkLite.Logging
         public string FileExtension { get; set; } = ".log";
         public string LogDirectory { get; set; } = Path.Combine(Environment.CurrentDirectory, "Logs", "{0:yyyy-MM-dd}");
 
-        private int flushInterval = 3000;
+        private int flushInterval = 50;
 
         /// <summary>
-        /// 日志输入间隔 默认 3s，最小 1s
+        /// 
         /// </summary>
         public int FlushInterval
         {
             get => flushInterval;
-            set => flushInterval = value < MIN_FLUSH_INTERVAL ? MIN_FLUSH_INTERVAL : value;
+            set => flushInterval = Math.Max(value, MIN_FLUSH_INTERVAL);
         }
 
         public string LevelRules { get; set; } = "*";// "WARN | ERROR";//"*";

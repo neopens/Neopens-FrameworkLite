@@ -4,8 +4,8 @@ using System.Text;
 
 namespace Neopens.FrameworkLite.Logging
 {
-    internal interface ILogFormatter
+    internal interface ILogEnricher
     {
-        string Format(LogMessage message);
+        void Enrich(LogEvent message);
     }
 }

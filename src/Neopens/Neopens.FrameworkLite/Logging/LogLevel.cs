@@ -4,11 +4,11 @@ using System.Text;
 
 namespace Neopens.FrameworkLite.Logging
 {
-   internal enum LogLevel
+    internal enum LogLevel
     {
-        DEBUG,
-        INFO,
-        WARN,
-        ERROR
+        DEBUG = 1 << 0,
+        INFO = 1 << 1,
+        WARN = 1 << 2,
+        ERROR = 1 << 3,
     }
 }

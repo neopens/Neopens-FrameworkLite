@@ -3,24 +3,39 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
 
-namespace Neopens.FrameworkLite.Logging
+namespace Neopens.FrameworkLite.Logging.LogTargets
 {
-    static class ConsoleLogger
+    internal class ConsoleLogTarget : ILogTarget
     {
+        public void Write(LogEvent message)
+        {
+            WriteLine(message.Level,message.ToString());
+        }
 
-        [Conditional("DEBUG"), Conditional("DEV")]
+        public void WriteRange(IEnumerable<LogEvent> messages)
+        {
+            foreach (var message in messages) 
+            {
+                Write(message);
+            }
+        }
+
+        public void Dispose()
+        {
+            Console.ResetColor();
+        }
+
         public static void WriteLine(LogLevel level, string message)
         {
             SetConsoleColor(level);
 
             Console.WriteLine(message);
 
-            Debug.WriteLine(message);
-
             Console.ResetColor();
         }
 
-        [Conditional("DEBUG"), Conditional("DEV")]
+        
+
         private static void SetConsoleColor(LogLevel level)
         {
             switch (level)
@@ -38,5 +53,7 @@ namespace Neopens.FrameworkLite.Logging
                     break;
             }
         }
+
+       
     }
 }
