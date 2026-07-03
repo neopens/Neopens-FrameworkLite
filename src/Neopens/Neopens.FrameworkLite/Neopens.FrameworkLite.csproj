@@ -11,6 +11,8 @@
     <PackageTags>Neo;Framework;Neopens;neopens;FrameworkLite;NeopensFrameworkLite</PackageTags>
     <AnalysisLevel>none</AnalysisLevel>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/neopens/Neopens</PackageProjectUrl>
+    <RepositoryType></RepositoryType>
   </PropertyGroup>
 
   <ItemGroup>

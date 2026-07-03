@@ -1,4 +1,5 @@
-﻿using Neopens.FrameworkLite.Logging.LogTargets;
+﻿using Neopens.FrameworkLite.Logging.Abstractions;
+using Neopens.FrameworkLite.Logging.LogTargets;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;

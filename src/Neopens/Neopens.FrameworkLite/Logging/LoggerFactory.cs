@@ -1,9 +1,6 @@
-﻿using Neopens.FrameworkLite.Logging.LogEnrichers;
-using System;
-using System.Collections.Generic;
-using System.IO;
+﻿using Neopens.FrameworkLite.Logging.Abstractions;
+using Neopens.FrameworkLite.Logging.LogEnrichers;
 using System.Reflection;
-using System.Text;
 
 namespace Neopens.FrameworkLite.Logging
 {
@@ -11,9 +8,17 @@ namespace Neopens.FrameworkLite.Logging
     {
         public static ILogger Default { get; set; } = GetDefaultLogger();
 
+        public static ILogger<T> CreateLogger<T>(LoggerOptions options) 
+        {
+            var engine = new LoggerEngine(GetDefaultOptions());
+
+            engine.AddEnricher(new TypeNameEnricher(typeof(T).Name));
+
+            return new Logger<T>(engine);
+        }
+
 
         private static ILogger GetDefaultLogger() => new Logger(GetDefaultEngine());
-
 
         private static LoggerEngine GetDefaultEngine() 
         {

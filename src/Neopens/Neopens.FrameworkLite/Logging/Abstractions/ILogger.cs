@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Neopens.FrameworkLite.Logging
+namespace Neopens.FrameworkLite.Logging.Abstractions
 {
     public interface ILogger
     {

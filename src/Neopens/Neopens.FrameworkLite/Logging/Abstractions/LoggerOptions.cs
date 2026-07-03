@@ -4,9 +4,9 @@ using System.Diagnostics;
 using System.IO;
 using System.Xml.Linq;
 
-namespace Neopens.FrameworkLite.Logging
+namespace Neopens.FrameworkLite.Logging.Abstractions
 {
-    internal class LoggerOptions
+    public class LoggerOptions
     {
         public static readonly LoggerOptions Default = new LoggerOptions();
     

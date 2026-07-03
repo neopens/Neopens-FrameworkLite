@@ -8,7 +8,7 @@ namespace Neopens.FrameworkLite.Logging
     /// <summary>
     /// 消息模板解析器
     /// </summary>
-    public static class TemplateParser
+    internal static class TemplateParser
     {
         private static readonly Regex _templateRegex = new Regex(
             @"\{((?<format>@?)(?<name>[^:}]+))(:(?<alignment>[-]?\d+))?(:(?<formatString>[^}]+))?\}",

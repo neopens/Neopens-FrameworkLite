@@ -1,4 +1,5 @@
-﻿using Neopens.FrameworkLite.Logging.LogEnrichers;
+﻿using Neopens.FrameworkLite.Logging.Abstractions;
+using Neopens.FrameworkLite.Logging.LogEnrichers;
 using Neopens.FrameworkLite.Logging.LogTargets;
 using System;
 using System.Collections.Generic;
@@ -46,8 +47,6 @@ namespace Neopens.FrameworkLite.Logging
         public Logger(LoggerEngine engine):base(engine)
         {
             typeName = typeof(T).Name;
-
-            engine.AddEnricher(new TypeNameEnricher(typeName));
         }             
     }
 }
