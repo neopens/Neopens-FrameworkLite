@@ -1,6 +1,7 @@
 ﻿using Neopens.FrameworkLite.Logging.Abstractions;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 
@@ -14,7 +15,7 @@ namespace Neopens.FrameworkLite.Logging.LogTargets
 
         public void Write(LogEvent message)
         {
-            Console.WriteLine(message.ToString());
+            Debug.WriteLine(message.ToString());
         }
 
         public void WriteRange(IEnumerable<LogEvent> messages)
@@ -29,7 +30,7 @@ namespace Neopens.FrameworkLite.Logging.LogTargets
                 {
                     stringBuilder.AppendLine(item.ToString());    
                 }
-                Console.Write(stringBuilder.ToString());
+                Debug.Write(stringBuilder.ToString());
             }
         }
 

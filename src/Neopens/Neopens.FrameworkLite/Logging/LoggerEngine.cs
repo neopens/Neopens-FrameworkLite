@@ -3,7 +3,6 @@ using Neopens.FrameworkLite.Logging.LogTargets;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Diagnostics;
 
 namespace Neopens.FrameworkLite.Logging
 {
@@ -17,19 +16,23 @@ namespace Neopens.FrameworkLite.Logging
 
         public LoggerEngine(LoggerOptions options)
         {
-            var targets = new List<ILogTarget>();            
+            var targets = new List<ILogTarget>();
 
-            targets.Add(new DebugLogTarget());
-          //  targets.Add(new ConsoleLogTarget());
+            if (IsConsoleWindow())
+            {
+                targets.Add(new ConsoleLogTarget());
+            }
+            else 
+            {
+                targets.Add(new DebugLogTarget());
+            }
+
             if (options.LogIsEnable) 
             {
                 targets.Add(new TextLogTarget(options));
             }
 
             _asyncQueue = new LogAsyncQueue(targets, options.FlushInterval);
-
-
-
 
             MinLogLevel = LogLevel.DEBUG;
 
@@ -38,6 +41,19 @@ namespace Neopens.FrameworkLite.Logging
             foreach (var level in levels)
             {
                 MinLogLevel |= level;
+            }
+        }
+
+        private static bool IsConsoleWindow() 
+        {
+            try
+            {
+               var height = Console.WindowHeight;
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
             }
         }
 
@@ -90,31 +106,21 @@ namespace Neopens.FrameworkLite.Logging
         }
 
 
-        public void Debug(string message) => WriteLog(LogLevel.DEBUG, message, null, null);
-    
-
+        public void Debug(string message) => WriteLog(LogLevel.DEBUG, message, null, null);   
         public void Debug(string format, params object[] args) => WriteLog(LogLevel.DEBUG, format, args, null);
 
         public void Info(string message) => WriteLog(LogLevel.INFO, message, null, null);
-
-        public void Info(string format, params object[] args) => WriteLog(LogLevel.INFO, format, args, null);
-      
+        public void Info(string format, params object[] args) => WriteLog(LogLevel.INFO, format, args, null);      
 
         public void Warn(string message) => WriteLog(LogLevel.WARN, message, null, null);
-
-        public void Warn(string message, Exception ex) => WriteLog(LogLevel.WARN, message, null, ex);
-      
+        public void Warn(string message, Exception ex) => WriteLog(LogLevel.WARN, message, null, ex);      
 
         public void Warn(string format, Exception ex, params object[] args) => WriteLog(LogLevel.WARN, format, args, ex);
-
         public void Warn(string format, params object[] args) => WriteLog(LogLevel.WARN, format, args, null);
       
-        public void Error(string message) => WriteLog(LogLevel.ERROR, message, null, null);
-     
-        public void Error(string format, params object[] args) => WriteLog(LogLevel.ERROR, format, args, null);      
-
-        public void Error(string message, Exception ex) => WriteLog(LogLevel.ERROR, message, null, ex);       
-
+        public void Error(string message) => WriteLog(LogLevel.ERROR, message, null, null);     
+        public void Error(string format, params object[] args) => WriteLog(LogLevel.ERROR, format, args, null);
+        public void Error(string message, Exception ex) => WriteLog(LogLevel.ERROR, message, null, ex);   
         public void Error(string format, Exception ex, params object[] args) => WriteLog(LogLevel.ERROR, format, args, ex);
 
     }

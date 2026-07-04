@@ -22,13 +22,22 @@ namespace Neopens.FrameworkLite.Core
                 return;
             }
 
-            OnInitializing(arg);
+            try
+            {
+                OnInitializing(arg);
 
-            IsInitialized = true;
+                IsInitialized = true;
 
-            OnInitialized(arg);
+                OnInitialized(arg);
 
-            this.Debug($"{this.GetType().Name} is Initialize Success!!");
+                this.Debug($"{this.GetType().Name} is Initialized!!");
+            }
+            catch (Exception ex)
+            {
+                IsInitialized = false;
+                this.Error($"Failed to Initialize {this.GetType().Name}!!", ex);
+            }       
+
         }
 
         protected virtual void OnInitializing(object arg)

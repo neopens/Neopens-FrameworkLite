@@ -114,7 +114,7 @@ namespace Neopens.FrameworkLite.Core
             }
             catch (TargetInvocationException ex)
             {
-                this.Error($"the {method.Name} invoke exception", ex.InnerException ?? ex);
+                this.Error($"the {method.Name}() invoke exception", ex.InnerException ?? ex);
                 throw ex.InnerException ?? ex;
             }
         }

@@ -4,5 +4,6 @@
   </Folder>
   <Folder Name="/Test/">
     <Project Path="../../test/Neopens.FrameworkLite.Test/Neopens.FrameworkLite.Test.csproj" Id="4897e360-9d2d-4bff-8583-957741f8fa79" />
+    <Project Path="../../test/Neopens.FrameworkLite.WpfTest/Neopens.FrameworkLite.WpfTest.csproj" Id="1252bc3c-84ef-4eda-b7a5-bf74fce98435" />
   </Folder>
 </Solution>

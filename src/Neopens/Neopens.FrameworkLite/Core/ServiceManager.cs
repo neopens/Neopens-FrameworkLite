@@ -5,6 +5,7 @@ using Neopens.FrameworkLite.Interfaces;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
@@ -19,6 +20,11 @@ namespace Neopens.FrameworkLite.Core
     public sealed class ServiceManager:BasicService<ServiceManager>
     {
         /// <summary>
+        /// SendMessage 超时，单位：毫秒
+        /// </summary>
+        public int SendTimeOut { get; set; } = 10000;
+
+        /// <summary>
         /// 已加载的业务模块
         /// </summary>
         private ConcurrentDictionary<string, BusinessService> _loadedServices = new ConcurrentDictionary<string, BusinessService>();
@@ -31,7 +37,7 @@ namespace Neopens.FrameworkLite.Core
         /// <summary>
         /// 待发送消息
         /// </summary>
-        private ConcurrentDictionary<string, ConcurrentStack<MessageParams>> _pendingSendMsg = new ConcurrentDictionary<string, ConcurrentStack<MessageParams>>();
+        private ConcurrentDictionary<string, ConcurrentQueue<MessageParams>> _pendingSendMsg = new ConcurrentDictionary<string, ConcurrentQueue<MessageParams>>();
 
 
         public IEventListener GetEvent(string serviceName,string eventName)
@@ -133,19 +139,15 @@ namespace Neopens.FrameworkLite.Core
             }
 
             var task = InvokeMethodAsync<object>(service, methodName, args);
-            if (task.Wait(10000)) return task.Result;
+
+            if (task.Wait(SendTimeOut)) return task.Result;
 
             return new ServiceActionResult<object>
             {
                 State = ActionState.Timeout,
-                Message = $"Timeout after {10000}ms"
+                Message = $"Timeout {SendTimeOut} ms"
             };
-            /*
-            return InvokeMethodAsync<object>(service, methodName, args)
-                   .ConfigureAwait(false)
-                   .GetAwaiter()
-                   .GetResult();
-            */
+   
         }
 
         public IActionResult<T> SendMessage<T>(string serviceName, string methodName, params object[] args)
@@ -164,7 +166,14 @@ namespace Neopens.FrameworkLite.Core
              };
         }
 
-        public void Register(string assemblyFile, string typeName, string serviceName = "", params object[] args)
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="assemblyFile">程序集文件名</param>
+        /// <param name="typeName">类型名</param>
+        /// <param name="serviceName">服务名称</param>
+        /// <param name="args"></param>
+        public void Register(string assemblyFile, string typeName, string serviceName = "",  object[] args = null)
         {
             string name = string.IsNullOrEmpty(serviceName) ? typeName : serviceName;
 
@@ -180,9 +189,14 @@ namespace Neopens.FrameworkLite.Core
                 return;
             }
 
-            var objHandle = Activator.CreateInstance(type);
+            // 强校验：必须继承 BusinessService
+            if (!type.IsSubclassOf(typeof(BusinessService)))
+            {
+                this.Error($"{type.FullName} 非 BusinessService 派生类，禁止注册服务 {name}");
+                return;
+            }
 
-            BusinessService business = objHandle as BusinessService;
+            var business = CreateFromConstructor(type);
 
             if (business is null)
             {
@@ -194,11 +208,12 @@ namespace Neopens.FrameworkLite.Core
             CreateService(name, business, args);
         }
 
+
         /// <summary>
         /// 注册业务服务
         /// </summary>
         /// <typeparam name="TService"></typeparam>
-        public void Register<TService>(string serviceName = "", params object[] args) where TService : BusinessService, new()
+        public void Register<TService>(string serviceName = "",  object[] args = null) where TService : BusinessService
         {
             ThrowIfUninitialized();
 
@@ -208,7 +223,7 @@ namespace Neopens.FrameworkLite.Core
 
             if (ServiceIsLoaded(name)) return;
 
-            BusinessService business = Activator.CreateInstance(type, true) as BusinessService;
+            var business = CreateFromConstructor(type);
 
             if (business is null)
             {
@@ -259,7 +274,7 @@ namespace Neopens.FrameworkLite.Core
 
             if (_pendingSendMsg.TryRemove(serviceName, out var msgStack))            
             {
-                while (msgStack.TryPop(out var msg)) 
+                while (msgStack.TryDequeue(out var msg)) 
                 {
                     try
                     {
@@ -332,9 +347,9 @@ namespace Neopens.FrameworkLite.Core
 
         private void SendMessageIfServiceNotLoad(string serviceName, string methodName, params object [] args)
         {
-           var msgList =  _pendingSendMsg.GetOrAdd(serviceName, x=>new ConcurrentStack<MessageParams>());
+           var msgList =  _pendingSendMsg.GetOrAdd(serviceName, x=>new ConcurrentQueue<MessageParams>());
 
-            msgList.Push(new MessageParams(methodName, args));
+            msgList.Enqueue(new MessageParams(methodName, args));
         }
 
         private void ReleaseServices(object arg) 
@@ -363,6 +378,43 @@ namespace Neopens.FrameworkLite.Core
             _pendingListenerEvents.Clear();
         }
 
+        private BusinessService CreateFromConstructor(Type type)
+        {
+            var constructors = type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
+
+            var constructorInfo = constructors.OrderByDescending(x => x.GetParameters().Length).FirstOrDefault();
+
+            var args = BuildConstructorParaemters(constructorInfo);
+        
+            var objHandle = constructorInfo.Invoke(args);
+
+            return objHandle as BusinessService;
+        }
+
+        private static object IntervalCreateFromConstructor(Type type)
+        {
+            var constructors = type.GetConstructors(BindingFlags.Public  | BindingFlags.Instance);
+
+            var constructorInfo = constructors.OrderByDescending(x => x.GetParameters().Length).FirstOrDefault();
+
+           var args = BuildConstructorParaemters(constructorInfo);
+
+            return constructorInfo.Invoke(args);
+        }
+
+        private static object[] BuildConstructorParaemters(ConstructorInfo constructorInfo) 
+        {
+            var ctorParams = constructorInfo.GetParameters();
+
+            var args = new object[ctorParams.Length];
+
+            for (int i = 0; i < ctorParams.Length; i++)
+            {
+                args[i] = IntervalCreateFromConstructor(ctorParams[i].ParameterType);
+            }
+
+            return args;
+        }
 
         struct MessageParams 
         {
